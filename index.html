@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan Interaktif: Dashboard Penjualan Looker Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js untuk Simulasi Grafik Interaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .step-active {
+            border-left: 4px solid #2563eb;
+            background-color: #eff6ff;
+        }
+        .highlight-pulse {
+            animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.85);
+            border-radius: 0.5rem;
+            position: relative;
+            z-index: 20;
+        }
+        @keyframes pulse-ring {
+            0%, 100% {
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.9);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.15);
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header / Top Navbar -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm z-10">
+        <div class="flex items-center space-x-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Tutorial Interaktif Looker Studio</h1>
+                <p class="text-xs text-slate-500 hidden sm:block">Panduan Langkah demi Langkah Pembuatan Dashboard Penjualan</p>
+            </div>
+        </div>
+        
+        <!-- Progress Bar & Reset -->
+        <div class="flex items-center space-x-4">
+            <div class="hidden md:flex flex-col items-end">
+                <div class="flex items-center space-x-2 text-xs font-medium text-slate-600 mb-1">
+                    <span>Tahapan:</span>
+                    <span id="progress-text" class="text-blue-600 font-bold">1 / 8</span>
+                </div>
+                <div class="w-36 h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+            </div>
+            <button onclick="resetProgress()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg transition flex items-center space-x-1" title="Kembali ke Langkah 1 & Reset Filter">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span class="hidden sm:inline">Reset</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace (Split Screen) -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        
+        <!-- Left Panel: Step-by-Step Interactive Guide -->
+        <aside class="w-full md:w-1/2 lg:w-5/12 xl:w-4/12 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col h-[52%] md:h-full overflow-hidden shrink-0">
+            <!-- Filter Kategori Langkah -->
+            <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Daftar Langkah (10 Tahap)</span>
+                <span class="text-xs text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded-full">Klik langkah untuk sorot hasil</span>
+            </div>
+
+            <!-- Steps Container -->
+            <div id="steps-container" class="flex-1 overflow-y-auto divide-y divide-slate-100">
+                <!-- Steps will be injected here via JS -->
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="p-2.5 sm:p-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2">
+                <button id="btn-prev" onclick="changeStep(-1)" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center space-x-1">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    <span>Sebelumnya</span>
+                </button>
+                <span id="step-indicator" class="text-[11px] sm:text-xs font-semibold text-slate-500 text-center">Langkah 1 dari 10</span>
+                <button id="btn-next" onclick="changeStep(1)" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center space-x-1">
+                    <span>Selanjutnya</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Panel: Live Looker Studio Interactive Simulator -->
+        <main id="right-panel-scroll" class="w-full md:w-1/2 lg:w-7/12 xl:w-8/12 bg-slate-100 flex flex-col flex-1 min-h-0 md:h-full overflow-y-auto p-3 sm:p-4">
+            
+            <!-- Simulator Toolbar Banner -->
+            <div class="bg-white rounded-xl p-3 mb-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center space-x-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        <span class="w-2 h-2 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                        Simulasi Live Dashboard
+                    </span>
+                    <span class="text-xs text-slate-500 hidden sm:inline">| Coba ubah filter di bawah untuk melihat interaksi data!</span>
+                </div>
+                <div class="flex items-center space-x-2 text-xs">
+                    <button onclick="togglePreviewMode()" id="btn-preview-mode" class="px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg font-medium transition" title="Beralih antara mode bertahap atau tampilkan semua komponen sekaligus">
+                        <i class="fa-solid fa-eye mr-1"></i> Mode: Bertahap
+                    </button>
+                    <button onclick="toggleShapeBg()" id="btn-toggle-bg" class="px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-medium transition">
+                        <i class="fa-solid fa-layer-group mr-1"></i> Toggle Shape Biru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulated Looker Studio Canvas -->
+            <div id="looker-canvas" class="bg-white rounded-xl shadow-md border border-slate-200 flex flex-col lg:flex-row flex-1 min-h-[600px] shrink-0 transition-all relative mb-6">
+                
+                <!-- Placeholder saat masih di Langkah 1 (Persiapan Data) -->
+                <div id="canvas-empty-state" class="hidden w-full flex-1 flex-col items-center justify-center p-8 text-center bg-slate-50/80 rounded-xl">
+                    <div class="max-w-md mx-auto flex flex-col items-center">
+                        <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                            <i class="fa-solid fa-calculator text-2xl"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800">Tahap Persiapan Data (Calculated Field)</h3>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            Saat ini kanvas masih kosong. Kita sedang membuat rumus <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-blue-600 font-mono">% ACHV SALES TO TARGET</code> di panel Data. Lanjut ke <b>Langkah 2</b> untuk melihat contoh visualisasi pertama di kanvas!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Left Sidebar (Langkah 8: Shape Biru & Fixed-Size List Controls) -->
+                <div id="canvas-sidebar" class="w-full lg:w-56 bg-blue-700 text-white p-4 flex flex-col space-y-5 transition-all duration-300">
+                    <div>
+                        <h2 class="font-bold text-lg tracking-tight">SALES REPORT</h2>
+                        <p class="text-blue-200 text-xs">Uji Coba Satu</p>
+                    </div>
+
+                    <!-- Filter Wilayah (Fixed-size list) -->
+                    <div id="comp-filter-wilayah" class="bg-blue-800/60 p-3 rounded-lg border border-blue-500/30 transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-200">Wilayah</span>
+                            <i class="fa-solid fa-filter text-xs text-blue-300"></i>
+                        </div>
+                        <div class="space-y-1.5 text-xs" id="filter-wilayah-list">
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="All" checked onchange="handleFilterChange('wilayah', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Semua Wilayah</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="Jawa" checked onchange="handleFilterChange('wilayah', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Pulau Jawa</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="Sumatera" checked onchange="handleFilterChange('wilayah', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Sumatera</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="Kalimantan" checked onchange="handleFilterChange('wilayah', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Kalimantan</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Filter Kategori (Fixed-size list) -->
+                    <div id="comp-filter-kategori" class="bg-blue-800/60 p-3 rounded-lg border border-blue-500/30 transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-200">Kategori</span>
+                            <i class="fa-solid fa-tags text-xs text-blue-300"></i>
+                        </div>
+                        <div class="space-y-1.5 text-xs" id="filter-kategori-list">
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="Minuman" checked onchange="handleFilterChange('kategori', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Minuman</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="Kebutuhan Rumah" checked onchange="handleFilterChange('kategori', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Kebutuhan Rumah</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:text-blue-200">
+                                <input type="checkbox" value="Perawatan Diri" checked onchange="handleFilterChange('kategori', this)" class="rounded text-blue-600 focus:ring-0">
+                                <span>Perawatan Diri</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Dashboard Content Area -->
+                <div id="canvas-main-content" class="flex-1 p-4 sm:p-5 bg-slate-50/50 flex flex-col space-y-4">
+                    
+                    <!-- Top Dropdown Filters (Langkah 8: Drop-down list) -->
+                    <div id="comp-dropdowns" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-2 rounded-lg transition-all">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Year</label>
+                            <select id="select-year" onchange="updateDashboard()" class="w-full bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 shadow-sm">
+                                <option value="ALL">Semua Tahun (2024-2025)</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Quarter</label>
+                            <select id="select-quarter" onchange="updateDashboard()" class="w-full bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 shadow-sm">
+                                <option value="ALL">Semua Kuartal (Q1 - Q4)</option>
+                                <option value="Q1">Q1 (Jan - Mar)</option>
+                                <option value="Q2">Q2 (Apr - Jun)</option>
+                                <option value="Q3">Q3 (Jul - Sep)</option>
+                                <option value="Q4">Q4 (Okt - Des)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Sales Agent</label>
+                            <select id="select-agent" onchange="updateDashboard()" class="w-full bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 shadow-sm">
+                                <option value="ALL">Semua Sales Agent</option>
+                                <option value="Yusuf Hidayat">Yusuf Hidayat</option>
+                                <option value="Irfan Syahputra">Irfan Syahputra</option>
+                                <option value="Ahmad Fauzi">Ahmad Fauzi</option>
+                                <option value="Mega Putri">Mega Putri</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 1: Scorecards + Trend Chart -->
+                    <div id="comp-card-r1" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                        <!-- Scorecards Column (Langkah 1 & 2) -->
+                        <div id="comp-scorecards" class="xl:col-span-4 flex flex-col justify-between space-y-3 p-2 rounded-lg transition-all">
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                <p class="text-[11px] font-semibold text-slate-400 uppercase">TOTAL SALES</p>
+                                <p id="val-sales" class="text-xl font-bold text-slate-800 mt-1">39,448,570,000</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                <p class="text-[11px] font-semibold text-slate-400 uppercase">TOTAL TARGET</p>
+                                <p id="val-target" class="text-xl font-bold text-slate-800 mt-1">40,006,500,000</p>
+                            </div>
+                            <div id="comp-achv-card" class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-[11px] font-semibold text-slate-400 uppercase">% ACHV SALES TO TARGET</p>
+                                    <span class="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-medium">Calculated Field</span>
+                                </div>
+                                <p id="val-achv" class="text-2xl font-extrabold text-blue-600 mt-1">98.61%</p>
+                            </div>
+                        </div>
+
+                        <!-- Sales vs Target Trend (Langkah 3) -->
+                        <div id="comp-trend" class="xl:col-span-8 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between transition-all">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xs font-bold text-slate-700 uppercase">SALES VS TARGET TREND</h3>
+                                <span class="text-[10px] text-slate-400">Tanpa Gridlines & Gradient Fill</span>
+                            </div>
+                            <div class="relative h-48 w-full">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Donut Chart + Category Bar + Product Stacked Bar -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Donut Chart Wilayah (Langkah 4) -->
+                        <div id="comp-donut" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col transition-all">
+                            <h3 class="text-xs font-bold text-slate-700 uppercase mb-2">Distribution by Region</h3>
+                            <div class="relative h-44 w-full flex items-center justify-center">
+                                <canvas id="donutChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Sales vs Target by Category (Langkah 5) -->
+                        <div id="comp-category" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col transition-all">
+                            <h3 class="text-xs font-bold text-slate-700 uppercase mb-2">Sales vs Target By Category</h3>
+                            <div class="relative h-44 w-full">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Stacked Bar Produk (Langkah 6) -->
+                        <div id="comp-product" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col transition-all">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xs font-bold text-slate-700 uppercase">Top Produk</h3>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">"Others" Off</span>
+                            </div>
+                            <div class="relative h-44 w-full">
+                                <canvas id="productChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Sales Agent Table with Bars (Langkah 7) -->
+                    <div id="comp-table" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm transition-all">
+                        <h3 class="text-xs font-bold text-slate-700 uppercase mb-3">Sales Agent Overview (Table with Bars)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-semibold text-slate-500 bg-slate-50">
+                                        <th class="py-2 px-3 rounded-tl-lg">No.</th>
+                                        <th class="py-2 px-3">Sales Agent</th>
+                                        <th class="py-2 px-3">Target (Rp)</th>
+                                        <th class="py-2 px-3">Penjualan (Rp)</th>
+                                        <th class="py-2 px-3 rounded-tr-lg">% ACHV SALES</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agent-table-body" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Toast Notification (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-2 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg">Berhasil disalin ke clipboard!</span>
+    </div>
+
+    <script>
+        // --- 1. DATA PANDUAN TERSTRUKTUR ---
+        const tutorialSteps = [
+            {
+                id: 1,
+                title: "1. Membuat Calculated Field (% Pencapaian)",
+                pageRef: "Halaman 1 (Atas)",
+                targetComp: "comp-scorecards",
+                description: "Buat kolom kalkulasi baru untuk menghitung persentase pencapaian penjualan terhadap target secara otomatis.",
+                instructions: [
+                    "Pada panel <b>Data</b> di sebelah kanan, klik tombol <b>+ Add a field</b>.",
+                    "Pada kolom <b>Field Name</b>, ketik: <span class='inline-flex items-center space-x-1.5 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200'><code class='text-blue-700 font-mono'>% ACHV SALES TO TARGET</code><button onclick=\"event.stopPropagation(); copyFormula('% ACHV SALES TO TARGET', 'Nama field berhasil disalin!')\" class='text-slate-500 hover:text-blue-600 transition' title='Salin Nama Field'><i class='fa-regular fa-copy text-[11px]'></i></button></span>",
+                    "Masukkan rumus berikut pada kotak <b>Formula</b>:"
+                ],
+                formula: "SUM(Penjualan (Rp)) / SUM(Target (Rp))",
+                afterFormula: [
+                    "Pastikan muncul tanda centang hijau di bawah kotak rumus, lalu klik <b>Save</b> dan <b>Done</b>."
+                ]
+            },
+            {
+                id: 2,
+                title: "2. Membuat Scorecard (Sales, Target, & %)",
+                pageRef: "Halaman 1 - 5",
+                targetComp: "comp-scorecards",
+                description: "Menampilkan ringkasan angka utama (KPI) di bagian kiri dashboard.",
+                instructions: [
+                    "Klik menu <b>Add a chart</b> > pilih <b>Scorecard</b>.",
+                    "Pada tab <b>Setup</b>, ubah <b>Metric</b> dari <i>Record Count</i> menjadi <b>Penjualan (Rp)</b>. Klik ikon pensil di sampingnya dan ubah nama menjadi <b>TOTAL SALES</b>.",
+                    "Salin (<i>copy-paste</i>) scorecard tersebut, ubah metric menjadi <b>Target (Rp)</b> dan ganti nama menjadi <b>TOTAL TARGET</b>.",
+                    "Salin sekali lagi, ubah metric menjadi <b>% ACHV SALES TO TARGET</b>.",
+                    "<b>Ubah ke Persen:</b> Klik ikon pensil di sebelah kiri metrik <i>% ACHV SALES TO TARGET</i> > klik dropdown <b>Number</b> > pilih <b>Numeric</b> > <b>Percent</b>."
+                ]
+            },
+            {
+                id: 3,
+                title: "3. Membuat Grafik Tren (Sales vs Target)",
+                pageRef: "Halaman 6 - 7",
+                targetComp: "comp-trend",
+                description: "Menampilkan perbandingan tren penjualan dan target dari bulan ke bulan.",
+                instructions: [
+                    "Klik <b>Add a chart</b> > pilih <b>Time series chart</b> (atau <i>Combo chart</i>).",
+                    "Pada tab <b>Setup</b>, atur <b>Dimension</b> menjadi <b>Tanggal</b> (ubah format menjadi <i>Month</i>).",
+                    "Pada bagian <b>Metric</b>, masukkan <b>Penjualan (Rp)</b> dan <b>Target (Rp)</b>.",
+                    "Masuk ke tab <b>Style</b>: aktifkan efek <b>Gradient</b> agar warna grafik lebih menarik.",
+                    "Gulir ke bawah di tab <b>Style</b>, matikan <b>Show left Y-axis gridlines</b> untuk menghilangkan garis bantu.",
+                    "Aktifkan <b>Show title</b> dan beri judul: <code class='bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono'>SALES VS TARGET TREND</code>"
+                ]
+            },
+            {
+                id: 4,
+                title: "4. Membuat Donut Chart (Penjualan Wilayah)",
+                pageRef: "Halaman 8 (Atas)",
+                targetComp: "comp-donut",
+                description: "Melihat proporsi kontribusi penjualan berdasarkan masing-masing wilayah.",
+                instructions: [
+                    "Klik <b>Add a chart</b> > pilih <b>Donut chart</b> (di bawah kategori <i>Pie</i>).",
+                    "Pada tab <b>Setup</b>, ubah <b>Dimension</b> menjadi <b>Wilayah</b>.",
+                    "Ubah bagian <b>Metric</b> menjadi <b>Penjualan (Rp)</b>."
+                ]
+            },
+            {
+                id: 5,
+                title: "5. Membuat Bar Chart (Sales vs Target Kategori)",
+                pageRef: "Halaman 8 (Bawah)",
+                targetComp: "comp-category",
+                description: "Membandingkan performa penjualan dan target berdasarkan kategori produk.",
+                instructions: [
+                    "Klik <b>Add a chart</b> > pilih <b>Vertical bar chart</b>.",
+                    "Pada tab <b>Setup</b>, ubah <b>Dimension</b> menjadi <b>Kategori</b>.",
+                    "Pada bagian <b>Metric</b>, masukkan <b>Penjualan (Rp)</b> dan <b>Target (Rp)</b>.",
+                    "Buka tab <b>Style</b> dan hilangkan garis bantu (<i>gridlines</i>) agar tampilan bersih."
+                ]
+            },
+            {
+                id: 6,
+                title: "6. Membuat Stacked Bar (Daftar Produk)",
+                pageRef: "Halaman 9 - 10",
+                targetComp: "comp-product",
+                description: "Menampilkan daftar produk terlaris beserta perbandingan targetnya tanpa kategori 'Others'.",
+                instructions: [
+                    "Klik <b>Add a chart</b> > pilih <b>Stacked bar chart</b> (horizontal).",
+                    "Pada tab <b>Setup</b>, ubah <b>Dimension</b> menjadi <b>Produk</b>, dan hapus <i>Breakdown dimension</i> jika ada.",
+                    "Pada bagian <b>Metric</b>, masukkan <b>Penjualan (Rp)</b> dan <b>Target (Rp)</b>.",
+                    "Gulir ke bawah pada tab <b>Setup</b> ke bagian <b>Display</b>, lalu nonaktifkan (<i>toggle off</i>) opsi <b>Group the rest as \"Others\"</b>."
+                ]
+            },
+            {
+                id: 7,
+                title: "7. Membuat Tabel Performa Sales Agent",
+                pageRef: "Halaman 10 (Bawah)",
+                targetComp: "comp-table",
+                description: "Menampilkan peringkat dan pencapaian masing-masing agen penjualan dilengkapi visualisasi bar.",
+                instructions: [
+                    "Klik <b>Add a chart</b> > pilih <b>Table with bars</b>.",
+                    "Pada tab <b>Setup</b>, ubah <b>Dimension</b> menjadi <b>Sales Agent</b>.",
+                    "Pada bagian <b>Metric</b>, tambahkan <b>Target (Rp)</b>, <b>Penjualan (Rp)</b>, dan <b>% ACHV SALES TO TARGET</b>.",
+                    "Sesuaikan warna bar pada tab <b>Style</b>."
+                ]
+            },
+            {
+                id: 8,
+                title: "8. Membuat Filter Sidebar Kiri & Shape Layout",
+                pageRef: "Halaman 11 - 12 (Atas)",
+                targetComp: "canvas-sidebar",
+                description: "Membuat panel filter kotak centang di sisi kiri untuk Wilayah dan Kategori lengkap dengan latar belakang shape biru.",
+                instructions: [
+                    "<b>Filter Wilayah:</b> Klik menu <b>Add a control</b> > pilih <b>Fixed-size list</b>. Pada tab <b>Setup</b>, ubah <b>Control field</b> menjadi <b>Wilayah</b> dan <b>Metric</b> menjadi <b>Penjualan (Rp)</b>.",
+                    "<b>Filter Kategori:</b> Salin (<i>copy-paste</i>) filter tersebut untuk membuat satu lagi di bawahnya, lalu ubah <b>Control field</b> menjadi <b>Kategori</b>.",
+                    "<b>Latar Belakang Shape:</b> Klik ikon <b>Shapes</b> di toolbar atas > pilih persegi panjang, letakkan menutupi area sisi kiri.",
+                    "Klik kanan pada shape > arahkan ke <b>Order</b> > pilih <b>Send to back</b> agar posisi shape berada di belakang kotak filter."
+                ]
+            },
+            {
+                id: 9,
+                title: "9. Membuat Filter Dropdown Atas (Year, Quarter, Agent)",
+                pageRef: "Halaman 12 (Bawah)",
+                targetComp: "comp-dropdowns",
+                description: "Menambahkan tiga kontrol dropdown sejajar di bagian atas dashboard untuk memfilter waktu dan agen penjualan.",
+                instructions: [
+                    "<b>Dropdown Tahun:</b> Klik menu <b>Add a control</b> > pilih <b>Drop-down list</b>. Letakkan di bagian kiri atas, lalu atur <b>Control field</b> menjadi <b>Year</b>.",
+                    "<b>Dropdown Kuartal:</b> Salin (<i>copy-paste</i>) dropdown tersebut ke sebelahnya, lalu ubah <b>Control field</b> menjadi <b>Quarter</b>.",
+                    "<b>Dropdown Sales Agent:</b> Salin sekali lagi ke sebelah kanan, lalu ubah <b>Control field</b> menjadi <b>Sales Agent</b>."
+                ]
+            },
+            {
+                id: 10,
+                title: "10. Styling Tampilan, Warna, & Ukuran",
+                pageRef: "Finishing & Estetika",
+                targetComp: "comp-card-r1",
+                description: "Mempercantik dashboard dengan mengatur background kanvas, menghapus border grafik, dan menyelaraskan warna.",
+                instructions: [
+                    "<b>Background Kanvas:</b> Klik area kosong pada kanvas > buka panel kanan <b>Theme and layout</b> > tab <b>Layout</b> > ubah warna latar kanvas menjadi abu-abu muda (<code class='bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono'>#F1F5F9</code>) agar kartu terlihat menonjol.",
+                    "<b>Card Putih & Hilangkan Border:</b> Klik ikon <b>Shapes</b> (persegi panjang), letakkan di belakang kelompok grafik, ubah <b>Background</b> menjadi Putih dan atur <b>Border radius</b> ke <code class='bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono'>12px</code>. Lalu klik kanan > <b>Order</b> > <b>Send to back</b>.",
+                    "<b>Hapus Border & BG Grafik:</b> Klik masing-masing grafik/scorecard > tab <b>Style</b> > pada bagian <i>Background and border</i>, ubah <b>Background</b> menjadi <i>Transparent</i> dan <b>Border color</b> menjadi <i>Transparent</i>.",
+                    "<b>Menyesuaikan Warna:</b> Pada tab <b>Style</b> masing-masing elemen, sesuaikan warna angka Scorecard (Teal untuk Sales, Merah untuk Target, Biru untuk % Achv), ubah warna <b>Dropdown</b> menjadi Biru (<code class='bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono'>#1D4ED8</code>) dengan teks putih, serta tambahkan logo/gambar lewat menu <b>Insert</b> > <b>Image</b>.",
+                    "<b>Merapikan Ukuran & Posisi:</b> Blok beberapa komponen sekaligus (tahan <i>Ctrl/Cmd</i> lalu klik) > klik kanan > pilih <b>Align horizontally / vertically</b> dan <b>Distribute</b> agar jarak antar elemen simetris."
+                ]
+            }
+        ];
+
+        let currentStepIndex = 0;
+        let showBlueSidebar = true;
+        let isProgressiveMode = true;
+
+        // --- 2. RENDER PANEL LANGKAH ---
+        function renderSteps() {
+            const container = document.getElementById('steps-container');
+            container.innerHTML = '';
+
+            tutorialSteps.forEach((step, index) => {
+                const isActive = index === currentStepIndex;
+                const isPassed = index < currentStepIndex;
+
+                const stepEl = document.createElement('div');
+                stepEl.className = `p-4 transition-all cursor-pointer hover:bg-slate-50 ${isActive ? 'step-active' : ''}`;
+                stepEl.onclick = () => selectStep(index);
+
+                let instructionsHtml = `<ul class="list-disc pl-4 space-y-1.5 text-xs text-slate-600 mt-2">`;
+                step.instructions.forEach(inst => {
+                    instructionsHtml += `<li>${inst}</li>`;
+                });
+                instructionsHtml += `</ul>`;
+
+                if (step.formula) {
+                    instructionsHtml += `
+                        <div class="mt-2.5 mb-2 bg-slate-800 text-emerald-400 p-2.5 rounded-lg font-mono text-xs flex items-center justify-between shadow-inner">
+                            <span id="formula-text">${step.formula}</span>
+                            <button onclick="event.stopPropagation(); copyFormula('${step.formula}')" class="bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded text-[11px] flex items-center space-x-1 transition">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin</span>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                if (step.afterFormula) {
+                    instructionsHtml += `<ul class="list-disc pl-4 space-y-1.5 text-xs text-slate-600">`;
+                    step.afterFormula.forEach(inst => {
+                        instructionsHtml += `<li>${inst}</li>`;
+                    });
+                    instructionsHtml += `</ul>`;
+                }
+
+                // Badge nomor tahap linear (aktif, sudah dilewati, atau belum)
+                let badgeClass = 'bg-slate-100 text-slate-500';
+                if (isActive) badgeClass = 'bg-blue-600 text-white shadow-sm';
+                else if (isPassed) badgeClass = 'bg-blue-100 text-blue-700';
+
+                stepEl.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${badgeClass}">
+                                ${step.id}
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold ${isActive ? 'text-blue-700' : 'text-slate-800'}">${step.title.replace(/^\d+\.\s*/, '')}</h3>
+                            </div>
+                        </div>
+                        <i class="fa-solid ${isActive ? 'fa-chevron-down text-blue-600' : 'fa-chevron-right text-slate-300'} text-xs mt-1"></i>
+                    </div>
+                    ${isActive ? `
+                        <div class="mt-2.5 ml-3 pl-5 border-l-2 border-blue-200">
+                            <p class="text-xs text-slate-500 italic">${step.description}</p>
+                            ${instructionsHtml}
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(stepEl);
+            });
+
+            // Update tombol navigasi & progress bar linear
+            document.getElementById('btn-prev').disabled = currentStepIndex === 0;
+            document.getElementById('btn-next').disabled = currentStepIndex === tutorialSteps.length - 1;
+            document.getElementById('step-indicator').innerText = `Langkah ${currentStepIndex + 1} dari ${tutorialSteps.length}`;
+
+            updateProgressBar();
+            updateProgressiveCanvas();
+            highlightDashboardComponent(tutorialSteps[currentStepIndex].targetComp);
+        }
+
+        function updateProgressiveCanvas() {
+            // Tentukan tahap berdasarkan langkah yang sedang dibuka
+            const currentStepId = tutorialSteps[currentStepIndex].id;
+            const unlockedStage = isProgressiveMode ? currentStepId : 10;
+
+            const emptyState = document.getElementById('canvas-empty-state');
+            const mainContent = document.getElementById('canvas-main-content');
+            const sidebar = document.getElementById('canvas-sidebar');
+            const dropdowns = document.getElementById('comp-dropdowns');
+            const scorecards = document.getElementById('comp-scorecards');
+            const trend = document.getElementById('comp-trend');
+            const donut = document.getElementById('comp-donut');
+            const category = document.getElementById('comp-category');
+            const product = document.getElementById('comp-product');
+            const table = document.getElementById('comp-table');
+
+            // Tampilkan kanvas kosong dan sembunyikan area utama saat di Langkah 1 agar benar-benar di tengah
+            if (unlockedStage === 1) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                mainContent.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                mainContent.classList.remove('hidden');
+            }
+
+            // Atur visibilitas komponen berdasarkan tahapan (unlockedStage)
+            scorecards.classList.toggle('hidden', unlockedStage < 2);
+            trend.classList.toggle('hidden', unlockedStage < 3);
+            donut.classList.toggle('hidden', unlockedStage < 4);
+            category.classList.toggle('hidden', unlockedStage < 5);
+            product.classList.toggle('hidden', unlockedStage < 6);
+            table.classList.toggle('hidden', unlockedStage < 7);
+
+            // Tahap 8: Sidebar Kiri (Filter Fixed-size list & Shape Biru)
+            if (unlockedStage >= 8 && showBlueSidebar) {
+                sidebar.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('hidden');
+            }
+
+            // Tahap 9: Filter Dropdown Atas
+            dropdowns.classList.toggle('hidden', unlockedStage < 9);
+        }
+
+        function selectStep(index) {
+            currentStepIndex = index;
+            renderSteps();
+        }
+
+        function changeStep(delta) {
+            const newIndex = currentStepIndex + delta;
+            if (newIndex >= 0 && newIndex < tutorialSteps.length) {
+                currentStepIndex = newIndex;
+                renderSteps();
+            }
+        }
+
+        function updateProgressBar() {
+            const current = currentStepIndex + 1;
+            const total = tutorialSteps.length;
+            const percent = Math.round((current / total) * 100);
+            document.getElementById('progress-text').innerText = `${current} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        function highlightDashboardComponent(compId) {
+            // Hapus sorotan sebelumnya
+            document.querySelectorAll('.highlight-pulse').forEach(el => {
+                el.classList.remove('highlight-pulse');
+            });
+
+            if (!compId) return;
+            const target = document.getElementById(compId);
+            if (target && !target.classList.contains('hidden')) {
+                target.classList.add('highlight-pulse');
+                // Otomatis scroll panel kanan ke komponen yang disorot
+                target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function togglePreviewMode() {
+            isProgressiveMode = !isProgressiveMode;
+            const btn = document.getElementById('btn-preview-mode');
+            if (isProgressiveMode) {
+                btn.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Mode: Bertahap`;
+                btn.classList.replace('bg-blue-600', 'bg-slate-100');
+                btn.classList.replace('text-white', 'text-slate-700');
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Mode: Semua Hasil`;
+                btn.classList.replace('bg-slate-100', 'bg-blue-600');
+                btn.classList.replace('text-slate-700', 'text-white');
+            }
+            updateProgressiveCanvas();
+        }
+
+        function toggleShapeBg() {
+            showBlueSidebar = !showBlueSidebar;
+            updateProgressiveCanvas();
+        }
+
+        function copyFormula(text, successMsg = 'Rumus berhasil disalin ke clipboard!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function resetProgress() {
+            currentStepIndex = 0;
+            isProgressiveMode = true;
+            showBlueSidebar = true;
+
+            // Reset dropdown filters
+            document.getElementById('select-year').value = 'ALL';
+            document.getElementById('select-quarter').value = 'ALL';
+            document.getElementById('select-agent').value = 'ALL';
+
+            // Reset checkboxes
+            document.querySelectorAll('#filter-wilayah-list input[type="checkbox"], #filter-kategori-list input[type="checkbox"]').forEach(cb => {
+                cb.checked = true;
+            });
+
+            // Reset button mode text
+            const btnMode = document.getElementById('btn-preview-mode');
+            btnMode.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Mode: Bertahap`;
+            btnMode.className = 'px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg font-medium transition';
+
+            renderSteps();
+            updateDashboard();
+            showToast('Kembali ke Langkah 1 dan filter direset!');
+        }
+
+        // --- 3. SIMULASI DATA & GRAFIK INTERAKTIF (CHART.JS) ---
+        let trendChartInstance, donutChartInstance, categoryChartInstance, productChartInstance;
+
+        const baseMonthlySales = [2.85, 2.76, 3.65, 3.84, 3.10, 3.15, 3.25, 3.31, 3.20, 3.29, 3.37, 3.68];
+        const baseMonthlyTarget = [3.08, 3.04, 3.55, 3.66, 3.21, 3.25, 3.31, 3.35, 3.27, 3.33, 3.40, 3.51];
+
+        const baseAgents = [
+            { name: "Yusuf Hidayat", target: 8500000000, sales: 8420000000 },
+            { name: "Irfan Syahputra", target: 8200000000, sales: 8150000000 },
+            { name: "Ahmad Fauzi", target: 7900000000, sales: 7780000000 },
+            { name: "Mega Putri", target: 7800000000, sales: 7690000000 },
+            { name: "Rudi Setiawan", target: 7606500000, sales: 7408570000 }
+        ];
+
+        function initCharts() {
+            // 1. Trend Chart (Langkah 3)
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            const gradientSales = ctxTrend.createLinearGradient(0, 0, 0, 180);
+            gradientSales.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
+            gradientSales.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+            trendChartInstance = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                    datasets: [
+                        {
+                            label: 'Penjualan (Rp)',
+                            data: [...baseMonthlySales],
+                            borderColor: '#2563eb',
+                            backgroundColor: gradientSales,
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 2
+                        },
+                        {
+                            label: 'Target (Rp)',
+                            data: [...baseMonthlyTarget],
+                            borderColor: '#f97316',
+                            backgroundColor: 'transparent',
+                            tension: 0.3,
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                        y: { grid: { display: false }, ticks: { font: { size: 10 }, callback: v => v + 'B' } }
+                    }
+                }
+            });
+
+            // 2. Donut Chart Wilayah (Langkah 4)
+            const ctxDonut = document.getElementById('donutChart').getContext('2d');
+            donutChartInstance = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pulau Jawa', 'Sumatera', 'Kalimantan'],
+                    datasets: [{
+                        data: [52, 28, 20],
+                        backgroundColor: ['#2563eb', '#f97316', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // 3. Category Vertical Bar Chart (Langkah 5)
+            const ctxCat = document.getElementById('categoryChart').getContext('2d');
+            categoryChartInstance = new Chart(ctxCat, {
+                type: 'bar',
+                data: {
+                    labels: ['Minuman', 'Keb. Rumah', 'Perawatan Diri'],
+                    datasets: [
+                        {
+                            label: 'Penjualan',
+                            data: [15.2, 13.8, 10.4],
+                            backgroundColor: '#2563eb',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Target',
+                            data: [15.5, 14.0, 10.5],
+                            backgroundColor: '#f97316',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+                        y: { grid: { display: false }, ticks: { font: { size: 9 }, callback: v => v + 'B' } }
+                    }
+                }
+            });
+
+            // 4. Stacked Bar Product Chart (Langkah 6)
+            const ctxProd = document.getElementById('productChart').getContext('2d');
+            productChartInstance = new Chart(ctxProd, {
+                type: 'bar',
+                data: {
+                    labels: ['Deterjen Bubuk', 'Kopi Susu', 'Sampo Herbal', 'Sabun Cair', 'Air Mineral'],
+                    datasets: [
+                        {
+                            label: 'Penjualan',
+                            data: [5.1, 4.8, 4.5, 4.2, 3.8],
+                            backgroundColor: '#2563eb'
+                        },
+                        {
+                            label: 'Target',
+                            data: [5.0, 4.9, 4.6, 4.3, 3.9],
+                            backgroundColor: '#f97316'
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 }, callback: v => v + 'B' } },
+                        y: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } }
+                    }
+                }
+            });
+        }
+
+        function handleFilterChange(type, checkbox) {
+            if (type === 'wilayah') {
+                const allCb = document.querySelector('#filter-wilayah-list input[value="All"]');
+                const itemCbs = document.querySelectorAll('#filter-wilayah-list input:not([value="All"])');
+                if (checkbox.value === 'All') {
+                    itemCbs.forEach(cb => cb.checked = checkbox.checked);
+                } else {
+                    const allChecked = Array.from(itemCbs).every(cb => cb.checked);
+                    allCb.checked = allChecked;
+                }
+            }
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const year = document.getElementById('select-year').value;
+            const quarter = document.getElementById('select-quarter').value;
+            const agent = document.getElementById('select-agent').value;
+
+            const checkedWilayah = Array.from(document.querySelectorAll('#filter-wilayah-list input:not([value="All"]):checked')).map(cb => cb.value);
+            const checkedKategori = Array.from(document.querySelectorAll('#filter-kategori-list input:checked')).map(cb => cb.value);
+
+            // Hitung faktor pengali simulasi berdasarkan filter aktif
+            let multiplier = 1.0;
+            if (year !== 'ALL') multiplier *= 0.52;
+            if (quarter !== 'ALL') multiplier *= 0.25;
+            if (agent !== 'ALL') multiplier *= 0.22;
+
+            const wilayahRatio = checkedWilayah.length / 3;
+            const kategoriRatio = checkedKategori.length / 3;
+            multiplier *= (wilayahRatio === 0 ? 0 : wilayahRatio) * (kategoriRatio === 0 ? 0 : kategoriRatio);
+
+            const baseSalesTotal = 39448570000;
+            const baseTargetTotal = 40006500000;
+
+            const currentSales = Math.round(baseSalesTotal * multiplier);
+            const currentTarget = Math.round(baseTargetTotal * multiplier);
+            const achv = currentTarget > 0 ? ((currentSales / currentTarget) * 100).toFixed(2) : "0.00";
+
+            // Update Scorecards
+            document.getElementById('val-sales').innerText = currentSales.toLocaleString('en-US');
+            document.getElementById('val-target').innerText = currentTarget.toLocaleString('en-US');
+            document.getElementById('val-achv').innerText = `${achv}%`;
+
+            // Update Trend Chart
+            if (trendChartInstance) {
+                trendChartInstance.data.datasets[0].data = baseMonthlySales.map(v => +(v * multiplier).toFixed(2));
+                trendChartInstance.data.datasets[1].data = baseMonthlyTarget.map(v => +(v * multiplier).toFixed(2));
+                trendChartInstance.update();
+            }
+
+            // Update Donut Chart
+            if (donutChartInstance) {
+                const wData = [
+                    checkedWilayah.includes('Jawa') ? 52 : 0,
+                    checkedWilayah.includes('Sumatera') ? 28 : 0,
+                    checkedWilayah.includes('Kalimantan') ? 20 : 0
+                ];
+                donutChartInstance.data.datasets[0].data = wData;
+                donutChartInstance.update();
+            }
+
+            // Update Category Chart
+            if (categoryChartInstance) {
+                const catMult = (year !== 'ALL' ? 0.52 : 1) * (quarter !== 'ALL' ? 0.25 : 1) * (agent !== 'ALL' ? 0.22 : 1) * wilayahRatio;
+                categoryChartInstance.data.datasets[0].data = [
+                    checkedKategori.includes('Minuman') ? +(15.2 * catMult).toFixed(2) : 0,
+                    checkedKategori.includes('Kebutuhan Rumah') ? +(13.8 * catMult).toFixed(2) : 0,
+                    checkedKategori.includes('Perawatan Diri') ? +(10.4 * catMult).toFixed(2) : 0
+                ];
+                categoryChartInstance.data.datasets[1].data = [
+                    checkedKategori.includes('Minuman') ? +(15.5 * catMult).toFixed(2) : 0,
+                    checkedKategori.includes('Kebutuhan Rumah') ? +(14.0 * catMult).toFixed(2) : 0,
+                    checkedKategori.includes('Perawatan Diri') ? +(10.5 * catMult).toFixed(2) : 0
+                ];
+                categoryChartInstance.update();
+            }
+
+            // Update Product Chart
+            if (productChartInstance) {
+                productChartInstance.data.datasets[0].data = [5.1, 4.8, 4.5, 4.2, 3.8].map(v => +(v * multiplier).toFixed(2));
+                productChartInstance.data.datasets[1].data = [5.0, 4.9, 4.6, 4.3, 3.9].map(v => +(v * multiplier).toFixed(2));
+                productChartInstance.update();
+            }
+
+            // Update Sales Agent Table
+            const tbody = document.getElementById('agent-table-body');
+            tbody.innerHTML = '';
+            const filteredAgents = agent === 'ALL' ? baseAgents : baseAgents.filter(a => a.name === agent);
+            const agentMult = (year !== 'ALL' ? 0.52 : 1) * (quarter !== 'ALL' ? 0.25 : 1) * wilayahRatio * kategoriRatio;
+
+            filteredAgents.forEach((ag, idx) => {
+                const agTarget = Math.round(ag.target * agentMult);
+                const agSales = Math.round(ag.sales * agentMult);
+                const agAchv = agTarget > 0 ? ((agSales / agTarget) * 100).toFixed(2) : "0.00";
+                const barWidth = Math.min(100, Math.round((agSales / 9000000000) * 100));
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-2 px-3 text-slate-500">${idx + 1}.</td>
+                    <td class="py-2 px-3 font-medium text-slate-800">${ag.name}</td>
+                    <td class="py-2 px-3 text-slate-600">${agTarget.toLocaleString('en-US')}</td>
+                    <td class="py-2 px-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-slate-700 font-medium w-24">${agSales.toLocaleString('en-US')}</span>
+                            <div class="flex-1 h-2 bg-blue-100 rounded-full overflow-hidden min-w-[50px]">
+                                <div class="bg-blue-600 h-full rounded-full" style="width: ${barWidth}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-2 px-3">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${parseFloat(agAchv) >= 98 ? 'bg-emerald-100 text-emerald-700' : 'bg-purple-100 text-purple-700'}">
+                            ${agAchv}%
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Inisialisasi aplikasi saat halaman dimuat
+        window.onload = function() {
+            initCharts();
+            renderSteps();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
